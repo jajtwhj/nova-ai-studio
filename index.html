@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a32"><link rel="manifest" href="manifest.webmanifest">
+<title>Nova AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1224;--panel:#151f38;--line:#293958;--blue:#3978f6;--muted:#a9b8d3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1224,#142447);font:16px system-ui,Arial;color:#f5f7ff}
+main{max-width:760px;margin:auto;padding:18px 14px 40px}.brand{display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px}
+h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.panel{background:rgba(21,31,56,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}
+label{display:block;color:#d8e2f5;font-size:14px;margin:12px 0 6px}
+input,textarea,select{width:100%;border:1px solid #354769;background:#0e1830;color:white;border-radius:11px;padding:12px;font:inherit}
+textarea{min-height:86px;resize:vertical}button{border:0;border-radius:12px;background:var(--blue);color:white;font-weight:700;padding:13px 16px;font-size:15px;width:100%;margin-top:14px}
+button.secondary{background:#263957}button:active{transform:scale(.99)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#1d2b49;border:1px solid #304466;border-radius:13px;padding:12px}.tile b{display:block;margin:5px 0}.muted{color:var(--muted);font-size:12px}
+.scene{padding:12px;border-radius:12px;background:#0d1830;border:1px solid #2b3c5d;margin:9px 0}
+.scene strong{color:#82b4ff}.hide{display:none}.pill{font-size:11px;background:#203a31;color:#9bf0c0;padding:6px 9px;border-radius:20px}
+footer{color:#91a2c0;font-size:12px;text-align:center;padding:18px}
+</style>
+</head>
+<body><main>
+<header class="brand"><div><h1>🎬 NOVA AI STUDIO</h1><div class="sub">Твоя видеостудия на Android</div></div><span class="pill">Версия 0.2</span></header>
+<section class="panel">
+<h2 style="margin:0 0 5px">Создать видео</h2><div class="sub">Подготовь сценарий и план сцен для Shorts, TikTok и Reels.</div>
+<label>Тема видео</label><textarea id="topic" placeholder="Например: 7 загадок космоса"></textarea>
+<div class="grid">
+<div><label>Формат</label><select id="format"><option>9:16 — TikTok / Shorts / Reels</option><option>16:9 — YouTube</option></select></div>
+<div><label>Длительность</label><select id="duration"><option value="30">30 секунд</option><option value="45">45 секунд</option><option value="60" selected>60 секунд</option></select></div>
+<div><label>Тип</label><select id="kind"><option>Интересные факты</option><option>История / мини-фильм</option><option>Обучение</option><option>Мотивация</option><option>Реклама</option><option>Детский рассказ</option><option>Новости / объяснение</option><option>Своя тема</option></select></div>
+<div><label>Стиль</label><select id="style"><option>Увлекательный</option><option>Эмоциональный</option><option>Документальный</option><option>Весёлый</option></select></div>
+</div>
+<button id="create">✨ Подготовить проект видео</button>
+</section>
+<section id="result" class="panel hide">
+<h2 style="margin-top:0">📜 Сценарий и сцены</h2><div id="scenes"></div>
+<label>Описание и хештеги</label><textarea id="caption" readonly></textarea>
+<button id="copy">Копировать сценарий</button><button class="secondary" id="download">⬇️ Скачать сценарий TXT</button>
+</section>
+<section class="panel">
+<h3 style="margin:0 0 10px">Модули студии</h3><div class="grid">
+<div class="tile">🧠<b>Сценарии</b><span class="muted">План и текст ролика</span></div>
+<div class="tile">🎞️<b>Кадры</b><span class="muted">План изображений</span></div>
+<div class="tile">🎙️<b>Озвучка</b><span class="muted">Следующий модуль</span></div>
+<div class="tile">✂️<b>Монтаж</b><span class="muted">Следующий модуль</span></div>
+</div></section>
+<footer>Nova AI Studio • Бесплатный мобильный прототип. Для настоящей генерации AI-видео и автопубликации понадобятся внешние сервисы и подключение.</footer>
+</main>
+<script>
+let current="";
+const $=id=>document.getElementById(id);
+function build(){
+ const topic=$('topic').value.trim(); if(!topic){alert('Напиши тему видео.');return;}
+ const kind=$('kind').value, style=$('style').value, dur=+$('duration').value;
+ const hook=`Ты не поверишь, что скрывается за темой «${topic}».`;
+ const middle=[
+ `Сначала разберёмся, почему тема «${topic}» так интересна.`,
+ `Есть важная деталь, которую легко упустить из виду.`,
+ `Представь это на простом примере — так всё становится понятнее.`,
+ `И вот что самое удивительное: небольшие детали могут полностью изменить наше представление.`,
+ `Запомни главный вывод и поделись этим видео с теми, кому будет интересно.`
+ ];
+ let n=dur===30?3:dur===45?4:5;
+ let lines=[hook,...middle.slice(0,n-1)];
+ if(kind==='Детский рассказ') lines=[`Привет, друзья! Сегодня нас ждёт удивительное приключение про ${topic}.`,...middle.slice(0,n-1)];
+ if(kind==='Обучение') lines=[`Сегодня простыми словами объясним тему: ${topic}.`,...middle.slice(0,n-1)];
+ if(kind==='Мотивация') lines=[`Каждый большой результат начинается с маленького шага. Сегодня поговорим о теме: ${topic}.`,...middle.slice(0,n-1)];
+ if(kind==='Реклама') lines=[`Ищешь интересное решение? Познакомься с темой: ${topic}.`,...middle.slice(0,n-1)];
+ current=`NOVA AI STUDIO\\nТема: ${topic}\\nТип: ${kind}\\nСтиль: ${style}\\nФормат: ${$('format').value}\\n\\n`+lines.map((x,i)=>`СЦЕНА ${i+1}\\n${x}`).join('\\n\\n');
+ $('scenes').innerHTML=lines.map((x,i)=>`<div class="scene"><strong>СЦЕНА ${i+1}</strong><p>${x}</p><span class="muted">Кадр: визуально показать тему «${topic.replaceAll('<','&lt;')}»</span></div>`).join('');
+ $('caption').value=`${topic}\\n\\n#shorts #tiktok #reels #интересно #видео`;
+ $('result').classList.remove('hide');$('result').scrollIntoView({behavior:'smooth'});
+}
+$('create').onclick=build;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current);alert('Сценарий скопирован.')}catch(e){alert('Копирование недоступно в этом браузере.')}};
+$('download').onclick=()=>{let a=document.createElement('a');let u=URL.createObjectURL(new Blob([current],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='nova_script.txt';a.click();URL.revokeObjectURL(u)};
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
